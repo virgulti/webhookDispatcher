@@ -74,7 +74,6 @@ class DeliverWebhookJob implements ShouldQueue
                 'http_status' => $response->status(),
                 'response_body' => substr($response->body(), 0, 1000),
                 'delivered_at' => $response->successful() ? now() : null,
-                'attempt_number' => $this->attempts(),
             ]);
 
         } catch (\Throwable $e) {
@@ -84,10 +83,12 @@ class DeliverWebhookJob implements ShouldQueue
                 'error' => $e->getMessage(),
             ]);
 
-            $attempt->update([
-                'status' => DeliveryStatus::Retrying->value,
-                'attempt_number' => $this->attempts(),
-            ]);
+            $attempt->update(['status' => DeliveryStatus::Retrying->value]);
+
+            // The queue will re-run this job; count the upcoming execution.
+            if ($this->attempts() < $this->tries) {
+                $attempt->increment('attempt_number');
+            }
 
             throw $e;
         }
