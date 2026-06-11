@@ -6,11 +6,14 @@ namespace App\Http\Controllers\Api;
 
 use App\Application\Webhook\Commands\CreateWebhookCommand;
 use App\Application\Webhook\Commands\TriggerWebhookCommand;
+use App\Application\Webhook\Commands\UpdateWebhookCommand;
 use App\Application\Webhook\Handlers\CreateWebhookHandler;
 use App\Application\Webhook\Handlers\TriggerWebhookHandler;
+use App\Application\Webhook\Handlers\UpdateWebhookHandler;
 use App\Domain\Webhook\Repositories\WebhookRepositoryInterface;
 use App\Http\Requests\CreateWebhookRequest;
 use App\Http\Requests\TriggerWebhookRequest;
+use App\Http\Requests\UpdateWebhookRequest;
 use App\Http\Resources\WebhookResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -22,6 +25,7 @@ class WebhookController extends Controller
         private readonly WebhookRepositoryInterface $repository,
         private readonly CreateWebhookHandler       $createHandler,
         private readonly TriggerWebhookHandler      $triggerHandler,
+        private readonly UpdateWebhookHandler       $updateHandler,
     ) {}
 
     public function index(): AnonymousResourceCollection
@@ -50,6 +54,21 @@ class WebhookController extends Controller
     public function show(string $id): WebhookResource
     {
         $webhook = $this->repository->findByIdOrFail($id);
+        return new WebhookResource($webhook);
+    }
+
+    public function update(UpdateWebhookRequest $request, string $id): WebhookResource
+    {
+        $command = new UpdateWebhookCommand(
+            webhookId: $id,
+            name:      $request->validated('name'),
+            url:       $request->validated('url'),
+            events:    $request->validated('events'),
+            isActive:  $request->validated('is_active'),
+        );
+
+        $webhook = $this->updateHandler->handle($command);
+
         return new WebhookResource($webhook);
     }
 

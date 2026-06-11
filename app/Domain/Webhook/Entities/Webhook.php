@@ -86,6 +86,19 @@ class Webhook
         );
     }
 
+    public function update(?string $name, ?string $url, ?array $events, ?bool $isActive): self
+    {
+        return new self(
+            id:        $this->id,
+            name:      $name ?? $this->name,
+            url:       $url ? new WebhookUrl($url) : $this->url,
+            secret:    $this->secret,
+            events:    $events ?? $this->events,
+            isActive:  $isActive ?? $this->isActive,
+            createdAt: $this->createdAt,
+        );
+    }
+
     public function toArray(): array
     {
         return [
