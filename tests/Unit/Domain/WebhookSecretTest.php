@@ -7,7 +7,7 @@ use App\Domain\Webhook\ValueObjects\WebhookSecret;
 it('generates a random 64-char hex secret when null is provided', function () {
     $secret = new WebhookSecret(null);
     expect(strlen($secret->value))->toBe(64);
-    expect(preg_match('/^[0-9a-f]{64}$/', $secret->value))->toBeTrue();
+    expect(preg_match('/^[0-9a-f]{64}$/', $secret->value))->toBe(1);
 });
 
 it('keeps the provided secret value', function () {
