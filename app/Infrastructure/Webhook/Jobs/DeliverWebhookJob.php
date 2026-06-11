@@ -20,14 +20,16 @@ class DeliverWebhookJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 5;
+
     public int $maxExceptions = 3;
+
     public int $timeout = 30;
 
     public function __construct(
         private readonly string $webhookId,
         private readonly string $deliveryAttemptId,
         private readonly string $eventType,
-        private readonly array  $payload,
+        private readonly array $payload,
     ) {
         $this->onQueue('webhooks');
     }
@@ -40,25 +42,26 @@ class DeliverWebhookJob implements ShouldQueue
 
     public function handle(WebhookRepositoryInterface $repository): void
     {
-        $webhook  = $repository->findById($this->webhookId);
-        $attempt  = DeliveryAttemptModel::findOrFail($this->deliveryAttemptId);
+        $webhook = $repository->findById($this->webhookId);
+        $attempt = DeliveryAttemptModel::findOrFail($this->deliveryAttemptId);
 
         if (! $webhook || ! $webhook->isActive) {
             $attempt->update(['status' => DeliveryStatus::Failed->value]);
+
             return;
         }
 
-        $body      = json_encode($this->payload, JSON_THROW_ON_ERROR);
+        $body = json_encode($this->payload, JSON_THROW_ON_ERROR);
         $timestamp = now()->unix();
         $signature = $webhook->signPayload($body);
 
         try {
             $response = Http::timeout($this->timeout)
                 ->withHeaders([
-                    'Content-Type'         => 'application/json',
-                    'X-Webhook-Event'      => $this->eventType,
-                    'X-Webhook-Timestamp'  => (string) $timestamp,
-                    'X-Webhook-Signature'  => $signature,
+                    'Content-Type' => 'application/json',
+                    'X-Webhook-Event' => $this->eventType,
+                    'X-Webhook-Timestamp' => (string) $timestamp,
+                    'X-Webhook-Signature' => $signature,
                 ])
                 ->post($webhook->url->value, $this->payload);
 
@@ -67,10 +70,10 @@ class DeliverWebhookJob implements ShouldQueue
                 : DeliveryStatus::Failed;
 
             $attempt->update([
-                'status'        => $status->value,
-                'http_status'   => $response->status(),
+                'status' => $status->value,
+                'http_status' => $response->status(),
                 'response_body' => substr($response->body(), 0, 1000),
-                'delivered_at'  => $response->successful() ? now() : null,
+                'delivered_at' => $response->successful() ? now() : null,
                 'attempt_number' => $this->attempts(),
             ]);
 
@@ -78,11 +81,11 @@ class DeliverWebhookJob implements ShouldQueue
             Log::error('Webhook delivery failed', [
                 'webhook_id' => $this->webhookId,
                 'attempt_id' => $this->deliveryAttemptId,
-                'error'      => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
 
             $attempt->update([
-                'status'         => DeliveryStatus::Retrying->value,
+                'status' => DeliveryStatus::Retrying->value,
                 'attempt_number' => $this->attempts(),
             ]);
 

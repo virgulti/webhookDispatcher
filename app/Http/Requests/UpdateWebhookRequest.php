@@ -16,10 +16,10 @@ class UpdateWebhookRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'      => ['sometimes', 'string', 'max:100'],
-            'url'       => ['sometimes', 'url', 'max:500'],
-            'events'    => ['sometimes', 'array', 'min:1'],
-            'events.*'  => ['required_with:events', 'string'],
+            'name' => ['sometimes', 'string', 'max:100'],
+            'url' => ['sometimes', 'url', 'max:500'],
+            'events' => ['sometimes', 'array', 'min:1'],
+            'events.*' => ['required_with:events', 'string'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

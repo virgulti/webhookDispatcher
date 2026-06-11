@@ -12,6 +12,6 @@ readonly class WebhookDispatched
         public string $webhookId,
         public string $eventType,
         public array $payload,
-        public DateTimeImmutable $occurredAt = new DateTimeImmutable(),
+        public DateTimeImmutable $occurredAt = new DateTimeImmutable,
     ) {}
 }

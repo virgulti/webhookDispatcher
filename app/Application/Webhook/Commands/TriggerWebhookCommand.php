@@ -9,6 +9,6 @@ readonly class TriggerWebhookCommand
     public function __construct(
         public string $webhookId,
         public string $eventType,
-        public array  $payload,
+        public array $payload,
     ) {}
 }

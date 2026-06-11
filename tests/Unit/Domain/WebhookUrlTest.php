@@ -16,12 +16,12 @@ it('accepts a valid http url', function () {
 });
 
 it('rejects an invalid url', function () {
-    expect(fn() => new WebhookUrl('not-a-url'))
+    expect(fn () => new WebhookUrl('not-a-url'))
         ->toThrow(InvalidWebhookUrlException::class);
 });
 
 it('rejects ftp scheme', function () {
-    expect(fn() => new WebhookUrl('ftp://example.com/file'))
+    expect(fn () => new WebhookUrl('ftp://example.com/file'))
         ->toThrow(InvalidWebhookUrlException::class);
 });
 

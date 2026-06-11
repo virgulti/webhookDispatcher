@@ -18,9 +18,9 @@ class CreateWebhookHandler
     public function handle(CreateWebhookCommand $command): Webhook
     {
         $webhook = Webhook::create(
-            id:     Str::ulid()->toBase32(),
-            name:   $command->name,
-            url:    $command->url,
+            id: Str::ulid()->toBase32(),
+            name: $command->name,
+            url: $command->url,
             events: $command->events,
             secret: $command->secret,
         );

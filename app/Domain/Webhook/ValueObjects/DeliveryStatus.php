@@ -6,9 +6,9 @@ namespace App\Domain\Webhook\ValueObjects;
 
 enum DeliveryStatus: string
 {
-    case Pending  = 'pending';
-    case Success  = 'success';
-    case Failed   = 'failed';
+    case Pending = 'pending';
+    case Success = 'success';
+    case Failed = 'failed';
     case Retrying = 'retrying';
 
     public function isTerminal(): bool
@@ -23,10 +23,10 @@ enum DeliveryStatus: string
 
     public function label(): string
     {
-        return match($this) {
-            self::Pending  => 'Pending delivery',
-            self::Success  => 'Delivered successfully',
-            self::Failed   => 'Delivery failed',
+        return match ($this) {
+            self::Pending => 'Pending delivery',
+            self::Success => 'Delivered successfully',
+            self::Failed => 'Delivery failed',
             self::Retrying => 'Retrying delivery',
         };
     }

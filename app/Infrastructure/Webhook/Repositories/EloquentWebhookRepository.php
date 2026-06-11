@@ -16,7 +16,7 @@ class EloquentWebhookRepository implements WebhookRepositoryInterface
     {
         $model = WebhookModel::find($id);
 
-        if (!$model) {
+        if (! $model) {
             return null;
         }
 
@@ -27,7 +27,7 @@ class EloquentWebhookRepository implements WebhookRepositoryInterface
     {
         $model = WebhookModel::find($id);
 
-        if (!$model) {
+        if (! $model) {
             throw WebhookNotFoundException::withId($id);
         }
 
@@ -52,8 +52,7 @@ class EloquentWebhookRepository implements WebhookRepositoryInterface
     {
         // SQLite-safe filter in PHP
         return WebhookModel::where('is_active', true)->get()
-            ->filter(fn (WebhookModel $model) => 
-                in_array($eventType, $model->events, true) || in_array('*', $model->events, true)
+            ->filter(fn (WebhookModel $model) => in_array($eventType, $model->events, true) || in_array('*', $model->events, true)
             )
             ->map(fn (WebhookModel $model) => $this->mapToEntity($model))
             ->values()
@@ -80,7 +79,7 @@ class EloquentWebhookRepository implements WebhookRepositoryInterface
     {
         $model = WebhookModel::find($id);
 
-        if (!$model) {
+        if (! $model) {
             throw WebhookNotFoundException::withId($id);
         }
 

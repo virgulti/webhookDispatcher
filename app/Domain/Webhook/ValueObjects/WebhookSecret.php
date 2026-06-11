@@ -15,7 +15,7 @@ readonly class WebhookSecret
 
     public function sign(string $payload): string
     {
-        return 'sha256=' . hash_hmac('sha256', $payload, $this->value);
+        return 'sha256='.hash_hmac('sha256', $payload, $this->value);
     }
 
     public function verify(string $payload, string $signature): bool

@@ -2,14 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Infrastructure\Webhook\Jobs\DeliverWebhookJob;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 
 uses(RefreshDatabase::class);
 
 it('creates a webhook and returns 201', function () {
     $response = $this->postJson('/api/webhooks', [
-        'name'   => 'My Webhook',
-        'url'    => 'https://example.com/hook',
+        'name' => 'My Webhook',
+        'url' => 'https://example.com/hook',
         'events' => ['order.created', 'order.updated'],
     ]);
 
@@ -26,16 +28,16 @@ it('creates a webhook and returns 201', function () {
 
 it('rejects invalid url', function () {
     $this->postJson('/api/webhooks', [
-        'name'   => 'Bad Webhook',
-        'url'    => 'not-a-url',
+        'name' => 'Bad Webhook',
+        'url' => 'not-a-url',
         'events' => ['order.created'],
     ])->assertStatus(422)->assertJsonValidationErrors(['url']);
 });
 
 it('rejects empty events array', function () {
     $this->postJson('/api/webhooks', [
-        'name'   => 'No Events',
-        'url'    => 'https://example.com/hook',
+        'name' => 'No Events',
+        'url' => 'https://example.com/hook',
         'events' => [],
     ])->assertStatus(422)->assertJsonValidationErrors(['events']);
 });
@@ -73,7 +75,7 @@ it('deletes a webhook', function () {
 });
 
 it('queues delivery when webhook is triggered', function () {
-    \Illuminate\Support\Facades\Queue::fake();
+    Queue::fake();
 
     $created = $this->postJson('/api/webhooks', [
         'name' => 'Trigger Test', 'url' => 'https://example.com', 'events' => ['order.created'],
@@ -81,10 +83,10 @@ it('queues delivery when webhook is triggered', function () {
 
     $this->postJson("/api/webhooks/{$created['id']}/trigger", [
         'event_type' => 'order.created',
-        'payload'    => ['order_id' => 123, 'total' => 99.99],
+        'payload' => ['order_id' => 123, 'total' => 99.99],
     ])->assertOk()->assertJsonStructure(['message', 'attempt_id']);
 
-    \Illuminate\Support\Facades\Queue::assertPushed(
-        \App\Infrastructure\Webhook\Jobs\DeliverWebhookJob::class
+    Queue::assertPushed(
+        DeliverWebhookJob::class
     );
 });

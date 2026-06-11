@@ -19,7 +19,7 @@ readonly class RetryDeliveryHandler
 
         $status = DeliveryStatus::from($model->status);
 
-        if (!$status->canRetry()) {
+        if (! $status->canRetry()) {
             throw new DomainException('Delivery attempt cannot be retried.');
         }
 

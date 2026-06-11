@@ -17,7 +17,7 @@ class TriggerWebhookRequest extends FormRequest
     {
         return [
             'event_type' => ['required', 'string', 'max:100'],
-            'payload'    => ['required', 'array'],
+            'payload' => ['required', 'array'],
         ];
     }
 }

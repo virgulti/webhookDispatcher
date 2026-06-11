@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\Domain\Webhook\Entities\Webhook;
-use App\Domain\Webhook\ValueObjects\WebhookSecret;
 
 it('Webhook::create() builds an active webhook and auto-generates a secret when null is passed', function () {
     $webhook = Webhook::create(

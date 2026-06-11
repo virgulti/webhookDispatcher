@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Webhook\Entities;
 
-use App\Domain\Webhook\ValueObjects\DeliveryStatus;
 use App\Domain\Webhook\ValueObjects\WebhookSecret;
 use App\Domain\Webhook\ValueObjects\WebhookUrl;
 
@@ -15,12 +14,12 @@ use App\Domain\Webhook\ValueObjects\WebhookUrl;
 class Webhook
 {
     private function __construct(
-        public readonly string        $id,
-        public readonly string        $name,
-        public readonly WebhookUrl    $url,
+        public readonly string $id,
+        public readonly string $name,
+        public readonly WebhookUrl $url,
         public readonly WebhookSecret $secret,
-        public readonly array         $events,
-        public readonly bool          $isActive,
+        public readonly array $events,
+        public readonly bool $isActive,
         public readonly \DateTimeImmutable $createdAt,
     ) {}
 
@@ -28,17 +27,17 @@ class Webhook
         string $id,
         string $name,
         string $url,
-        array  $events,
+        array $events,
         ?string $secret = null,
     ): self {
         return new self(
-            id:        $id,
-            name:      $name,
-            url:       new WebhookUrl($url),
-            secret:    new WebhookSecret($secret),
-            events:    $events,
-            isActive:  true,
-            createdAt: new \DateTimeImmutable(),
+            id: $id,
+            name: $name,
+            url: new WebhookUrl($url),
+            secret: new WebhookSecret($secret),
+            events: $events,
+            isActive: true,
+            createdAt: new \DateTimeImmutable,
         );
     }
 
@@ -47,17 +46,17 @@ class Webhook
         string $name,
         string $url,
         string $secret,
-        array  $events,
-        bool   $isActive,
+        array $events,
+        bool $isActive,
         \DateTimeImmutable $createdAt,
     ): self {
         return new self(
-            id:        $id,
-            name:      $name,
-            url:       new WebhookUrl($url),
-            secret:    new WebhookSecret($secret),
-            events:    $events,
-            isActive:  $isActive,
+            id: $id,
+            name: $name,
+            url: new WebhookUrl($url),
+            secret: new WebhookSecret($secret),
+            events: $events,
+            isActive: $isActive,
             createdAt: $createdAt,
         );
     }
@@ -76,12 +75,12 @@ class Webhook
     public function deactivate(): self
     {
         return new self(
-            id:        $this->id,
-            name:      $this->name,
-            url:       $this->url,
-            secret:    $this->secret,
-            events:    $this->events,
-            isActive:  false,
+            id: $this->id,
+            name: $this->name,
+            url: $this->url,
+            secret: $this->secret,
+            events: $this->events,
+            isActive: false,
             createdAt: $this->createdAt,
         );
     }
@@ -89,12 +88,12 @@ class Webhook
     public function update(?string $name, ?string $url, ?array $events, ?bool $isActive): self
     {
         return new self(
-            id:        $this->id,
-            name:      $name ?? $this->name,
-            url:       $url ? new WebhookUrl($url) : $this->url,
-            secret:    $this->secret,
-            events:    $events ?? $this->events,
-            isActive:  $isActive ?? $this->isActive,
+            id: $this->id,
+            name: $name ?? $this->name,
+            url: $url ? new WebhookUrl($url) : $this->url,
+            secret: $this->secret,
+            events: $events ?? $this->events,
+            isActive: $isActive ?? $this->isActive,
             createdAt: $this->createdAt,
         );
     }
@@ -102,11 +101,11 @@ class Webhook
     public function toArray(): array
     {
         return [
-            'id'         => $this->id,
-            'name'       => $this->name,
-            'url'        => $this->url->value,
-            'events'     => $this->events,
-            'is_active'  => $this->isActive,
+            'id' => $this->id,
+            'name' => $this->name,
+            'url' => $this->url->value,
+            'events' => $this->events,
+            'is_active' => $this->isActive,
             'created_at' => $this->createdAt->format(\DateTimeInterface::ATOM),
         ];
     }

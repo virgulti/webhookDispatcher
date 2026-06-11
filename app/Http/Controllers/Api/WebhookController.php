@@ -23,22 +23,23 @@ class WebhookController extends Controller
 {
     public function __construct(
         private readonly WebhookRepositoryInterface $repository,
-        private readonly CreateWebhookHandler       $createHandler,
-        private readonly TriggerWebhookHandler      $triggerHandler,
-        private readonly UpdateWebhookHandler       $updateHandler,
+        private readonly CreateWebhookHandler $createHandler,
+        private readonly TriggerWebhookHandler $triggerHandler,
+        private readonly UpdateWebhookHandler $updateHandler,
     ) {}
 
     public function index(): AnonymousResourceCollection
     {
         $webhooks = $this->repository->findAll();
+
         return WebhookResource::collection($webhooks);
     }
 
     public function store(CreateWebhookRequest $request): JsonResponse
     {
         $command = new CreateWebhookCommand(
-            name:   $request->validated('name'),
-            url:    $request->validated('url'),
+            name: $request->validated('name'),
+            url: $request->validated('url'),
             events: $request->validated('events'),
             secret: $request->validated('secret'),
         );
@@ -46,7 +47,7 @@ class WebhookController extends Controller
         $webhook = $this->createHandler->handle($command);
 
         return response()->json(
-            data:   ['data' => new WebhookResource($webhook)],
+            data: ['data' => new WebhookResource($webhook)],
             status: 201,
         );
     }
@@ -54,6 +55,7 @@ class WebhookController extends Controller
     public function show(string $id): WebhookResource
     {
         $webhook = $this->repository->findByIdOrFail($id);
+
         return new WebhookResource($webhook);
     }
 
@@ -61,10 +63,10 @@ class WebhookController extends Controller
     {
         $command = new UpdateWebhookCommand(
             webhookId: $id,
-            name:      $request->validated('name'),
-            url:       $request->validated('url'),
-            events:    $request->validated('events'),
-            isActive:  $request->validated('is_active'),
+            name: $request->validated('name'),
+            url: $request->validated('url'),
+            events: $request->validated('events'),
+            isActive: $request->validated('is_active'),
         );
 
         $webhook = $this->updateHandler->handle($command);
@@ -75,6 +77,7 @@ class WebhookController extends Controller
     public function destroy(string $id): JsonResponse
     {
         $this->repository->delete($id);
+
         return response()->json(status: 204);
     }
 
@@ -83,13 +86,13 @@ class WebhookController extends Controller
         $command = new TriggerWebhookCommand(
             webhookId: $id,
             eventType: $request->validated('event_type'),
-            payload:   $request->validated('payload'),
+            payload: $request->validated('payload'),
         );
 
         $attempt = $this->triggerHandler->handle($command);
 
         return response()->json([
-            'message'    => 'Webhook delivery queued.',
+            'message' => 'Webhook delivery queued.',
             'attempt_id' => $attempt->id,
         ]);
     }

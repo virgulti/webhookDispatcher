@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Webhook\Exceptions\WebhookNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,10 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*'),
         );
 
-        $exceptions->render(function (\App\Domain\Webhook\Exceptions\WebhookNotFoundException $e, Request $request) {
+        $exceptions->render(function (WebhookNotFoundException $e, Request $request) {
             if ($request->is('api/*')) {
                 return response()->json([
-                    'message' => $e->getMessage()
+                    'message' => $e->getMessage(),
                 ], 404);
             }
         });

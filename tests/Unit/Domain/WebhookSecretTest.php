@@ -20,7 +20,7 @@ it('sign() returns a string starting with \'sha256=\' and equal to \'sha256=\' .
     $payload = 'test-payload';
     $secret = new WebhookSecret('my-secret-value');
     $signature = $secret->sign($payload);
-    expect($signature)->toBe('sha256=' . hash_hmac('sha256', $payload, $secret->value));
+    expect($signature)->toBe('sha256='.hash_hmac('sha256', $payload, $secret->value));
 });
 
 it('verify() returns true for a signature produced by sign() on the same payload', function () {
