@@ -69,6 +69,8 @@ It shows:
 - All registered webhooks, with total/success/failed/pending delivery counts per webhook.
 - The 25 most recent trigger attempts, with status, HTTP status code, attempt number, and relative time.
 
+![Webhook dashboard screenshot](docs/images/dashboard.png)
+
 Implementation: `App\Http\Controllers\DashboardController` renders `resources/views/dashboard.blade.php`, querying `WebhookModel` and `DeliveryAttemptModel` directly (no separate API call).
 
 > **No authentication.** This route has no auth middleware — it's intended for local/demo use only and must not be exposed publicly as-is.
